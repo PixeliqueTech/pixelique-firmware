@@ -4,12 +4,12 @@
     {
       "product": "universal",
       "target": "esp32",
-      "version": "0.1.0",
-      "url": "https://github.com/PixeliqueTech/pixelique-releases/releases/download/universal-v0.1.0/universal-esp32-0.1.0.bin",
-      "size": 1461056,
-      "sha256": "5e5a144cade17d02921fb61c6500787c7eabfda5f0dc4abf08037b9ebe6db358",
-      "released": "2026-11-28",
-      "notes": "First public build."
+      "version": "0.2.0",
+      "url": "https://github.com/PixeliqueTech/pixelique-firmware/releases/download/universal-v0.2.0/universal-esp32-0.2.0.bin",
+      "size": 1369104,
+      "sha256": "005af29efff8d30e9a6662fc54edfd9cee77a9872e728690ceccd4e22d43fe81",
+      "released": "2026-11-29",
+      "notes": "Blizzard and Sparks 1D effects reworked; install page for ESP32 boards."
     }
   ]
 }
