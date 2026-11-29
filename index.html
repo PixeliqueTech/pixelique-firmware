@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelique firmware — install on ESP32 from the browser</title>
+<meta name="description" content="Install Pixelique firmware on an ESP32 board from Chrome or Edge over USB, then control your LED garland or strip from the Pixelique app. No tools to install.">
+<script type="module" src="https://unpkg.com/esp-web-tools@10.2.1/dist/web/install-button.js?module"></script>
+<style>
+  :root { --bg:#fff; --fg:#1d1d22; --muted:#5d5d68; --card:#f3f3f7; --accent:#6c4cf5; --warn:#fff4d6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14141a; --fg:#ececf2; --muted:#a2a2b0; --card:#1f1f28; --warn:#3a3118; } }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui,sans-serif; }
+  main { max-width:680px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.1rem; margin:0 0 6px; }
+  a { color:var(--accent); }
+  .lang { display:flex; gap:8px; margin:12px 0 20px; }
+  .lang button { border:1px solid var(--muted); background:none; color:var(--fg); border-radius:8px; padding:6px 14px; cursor:pointer; }
+  .lang button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  section { background:var(--card); border-radius:12px; padding:16px 20px; margin:16px 0; }
+  ol, ul { padding-left:22px; } li { margin:6px 0; }
+  .warn { background:var(--warn); }
+  .center { text-align:center; margin:20px 0; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  [lang=ru] { display:none; } html[data-lang=ru] [lang=ru] { display:revert; } html[data-lang=ru] [lang=en] { display:none; }
+  esp-web-install-button { --esp-tools-button-color:var(--accent); --esp-tools-button-text-color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Pixelique firmware</h1>
+  <div class="lang"><button data-l="ru" aria-pressed="false">Русский</button><button data-l="en" aria-pressed="true">English</button></div>
+
+  <div lang="en">
+    <p>Put the Pixelique firmware on an ESP32 board straight from your browser, then control your addressable LED
+       garland or strip from the Pixelique app. Version <strong>0.2.0</strong>. Later updates come through the app over WiFi.</p>
+    <section>
+      <h2>What you need</h2>
+      <ul>
+        <li>A classic <strong>ESP32</strong> board with 4 MB flash (ESP32 DevKit, WROOM-32 and similar). Other chips (S2, S3, C3, C6) are not supported by this page yet.</li>
+        <li>A <strong>WS2812 / WS2812B</strong>-type LED strip or garland (a single data line), powered from a suitable supply. This version plays <strong>1D</strong> (line) effects.</li>
+        <li>A USB cable that carries <strong>data</strong> (some cables only charge) and <strong>Google Chrome or Microsoft Edge on a computer</strong> (not a phone, not Safari, not Firefox).</li>
+        <li>Windows / macOS may need a USB driver for the board's chip: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> or <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (the chip is printed near the USB port).</li>
+      </ul>
+    </section>
+    <section class="warn"><strong>Install keeps or erases your settings — you choose.</strong> First install on a new board, or a board that had other firmware:
+      tick <strong>Erase device</strong>. Updating a board that already runs Pixelique: leave it unticked — the LED settings (pin, count), WiFi and playlists stay.</section>
+    <section>
+      <h2>Install</h2>
+      <ol>
+        <li>Plug the board into the computer.</li>
+        <li>Press <strong>Connect</strong> below, choose the board's port in the list, then press <strong>Install</strong>, set the Erase box as above and confirm. Wait about a minute. Do not unplug.</li>
+        <li>No port in the list or "failed to connect"? Hold the <strong>BOOT</strong> button on the board, press Install, and release BOOT when the progress starts (some boards need BOOT held while plugging in).</li>
+        <li>When it says finished: on your phone, join the WiFi network <strong>pixelique_XXXX</strong> that the board opens, then open the Pixelique app and give the board your home WiFi.</li>
+        <li>In the app, set the <strong>data pin</strong> and the <strong>number of LEDs</strong>. Until you do this on a freshly erased board, the LEDs stay dark — that is normal.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div lang="ru">
+    <p>Установите прошивку Pixelique на плату ESP32 прямо из браузера и управляйте адресной светодиодной гирляндой
+       или лентой из приложения Pixelique. Версия <strong>0.2.0</strong>. Дальше обновления приходят через приложение по WiFi.</p>
+    <section>
+      <h2>Что нужно</h2>
+      <ul>
+        <li>Плата на классическом чипе <strong>ESP32</strong> с 4 МБ флеш-памяти (ESP32 DevKit, WROOM-32 и похожие). Другие чипы (S2, S3, C3, C6) эта страница пока не поддерживает.</li>
+        <li>Лента или гирлянда типа <strong>WS2812 / WS2812B</strong> (одна линия данных) с подходящим блоком питания. Эта версия показывает <strong>одномерные</strong> (линейные) эффекты.</li>
+        <li>USB-кабель, который умеет <strong>передавать данные</strong> (бывают кабели только для зарядки), и <strong>Google Chrome или Microsoft Edge на компьютере</strong> (не телефон, не Safari, не Firefox).</li>
+        <li>В Windows / macOS может понадобиться драйвер USB-чипа платы: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> или <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (название чипа напечатано рядом с USB-разъёмом).</li>
+      </ul>
+    </section>
+    <section class="warn"><strong>Установка может сохранить или стереть настройки — выбираете вы.</strong> Первая установка на новую плату или на плату с другой прошивкой:
+      поставьте галочку <strong>Erase device</strong>. Обновление платы, где уже стоит Pixelique: галочку не ставьте — настройки ленты (пин, количество), WiFi и плейлисты останутся.</section>
+    <section>
+      <h2>Установка</h2>
+      <ol>
+        <li>Подключите плату к компьютеру.</li>
+        <li>Нажмите <strong>Connect</strong> ниже, выберите порт платы в списке, затем нажмите <strong>Install</strong>, выставьте галочку Erase как описано выше и подтвердите. Подождите около минуты. Не отключайте плату.</li>
+        <li>Порта нет в списке или «failed to connect»? Зажмите кнопку <strong>BOOT</strong> на плате, нажмите Install и отпустите BOOT, когда пойдёт прогресс (на некоторых платах BOOT нужно держать при подключении кабеля).</li>
+        <li>Когда появится «готово»: на телефоне подключитесь к WiFi-сети <strong>pixelique_XXXX</strong>, которую открывает плата, затем откройте приложение Pixelique и укажите плате ваш домашний WiFi.</li>
+        <li>В приложении задайте <strong>пин данных</strong> и <strong>количество светодиодов</strong>. Пока вы этого не сделали на только что стёртой плате, лента не светится — так и должно быть.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="center">
+    <esp-web-install-button manifest="manifest.json">
+      <span slot="unsupported" class="muted">Use Chrome or Edge on a computer. / Откройте в Chrome или Edge на компьютере.</span>
+      <span slot="not-allowed" class="muted">Open this page over https. / Откройте страницу по https.</span>
+    </esp-web-install-button>
+  </div>
+  <p class="muted center">Firmware 0.2.0 · ESP32 · <a href="https://github.com/PixeliqueTech/pixelique-firmware/releases">all releases</a></p>
+</main>
+<script>
+  (function () {
+    var lang = (navigator.language || "en").slice(0, 2) === "ru" ? "ru" : "en";
+    function set(l) {
+      document.documentElement.setAttribute("data-lang", l); document.documentElement.lang = l;
+      document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
+    }
+    document.querySelectorAll(".lang button").forEach(function (b) { b.onclick = function () { set(b.dataset.l); }; });
+    set(lang);
+  })();
+</script>
+</body>
+</html>
