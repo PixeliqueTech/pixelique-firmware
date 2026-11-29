@@ -5,7 +5,7 @@
       "product": "universal",
       "target": "esp32",
       "version": "0.1.0",
-      "url": "https://github.com/Buterbrott/pixelique-releases/releases/download/universal-v0.1.0/universal-esp32-0.1.0.bin",
+      "url": "https://github.com/PixeliqueTech/pixelique-releases/releases/download/universal-v0.1.0/universal-esp32-0.1.0.bin",
       "size": 1461056,
       "sha256": "5e5a144cade17d02921fb61c6500787c7eabfda5f0dc4abf08037b9ebe6db358",
       "released": "2026-11-28",
