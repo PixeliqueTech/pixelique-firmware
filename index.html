@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pixelique firmware — install on ESP32 from the browser</title>
-<meta name="description" content="Install Pixelique firmware on an ESP32 board from Chrome or Edge over USB, then control your LED garland or strip from the Pixelique app. No tools to install.">
+<title>Pixelique firmware for ESP32</title>
+<meta name="description" content="Install the Pixelique firmware on an ESP32 board over USB in Chrome or Edge, connect the board to your WiFi and control a WS2812 LED strip from the Pixelique app.">
 <style>
   :root { --bg:#fff; --fg:#1d1d22; --muted:#5d5d68; --card:#f3f3f7; --accent:#6c4cf5; --warn:#fff4d6; --ok:#1a7f37; --bad:#c62828; --bar:#e2e0f0; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14141a; --fg:#ececf2; --muted:#a2a2b0; --card:#1f1f28; --warn:#3a3118; --ok:#5fd37a; --bad:#ff7a7a; --bar:#2c2a3a; } }
@@ -30,6 +30,13 @@
   .bar { height:10px; background:var(--bar); border-radius:5px; overflow:hidden; margin:14px 0 6px; }
   .bar div { height:100%; width:0; background:var(--accent); transition:width .2s; }
   #status { min-height:1.5em; font-weight:600; } #status.ok { color:var(--ok); } #status.bad { color:var(--bad); }
+  .form { text-align:left; max-width:360px; margin:16px auto 0; }
+  .form h2 { margin-bottom:10px; }
+  .form label.f { display:block; font-weight:600; margin:12px 0 4px; }
+  .form select, .form input:not([type=checkbox]) { font:inherit; width:100%; box-sizing:border-box; padding:9px 10px; border-radius:8px;
+    border:1px solid var(--muted); background:var(--bg); color:var(--fg); }
+  .form .row { display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-top:16px; }
+  #address { font-weight:600; word-break:break-all; }
   details { text-align:left; margin-top:12px; } pre { white-space:pre-wrap; font-size:12px; max-height:260px; overflow:auto; }
 </style>
 </head>
@@ -39,71 +46,132 @@
   <div class="lang"><button data-l="ru" aria-pressed="false">Русский</button><button data-l="en" aria-pressed="true">English</button></div>
 
   <div lang="en">
-    <p>Put the Pixelique firmware on an ESP32 board straight from your browser, then control your addressable LED
-       garland or strip from the Pixelique app. Version <strong>0.2.0</strong>. Later updates come through the app over WiFi.</p>
+    <p>This page installs the Pixelique firmware on an ESP32 board over USB. Then you control the strip from the
+       Pixelique app, and updates come through it too. Version 0.2.1.</p>
     <section>
       <h2>What you need</h2>
       <ul>
-        <li>A classic <strong>ESP32</strong> board with 4 MB flash (ESP32 DevKit, WROOM-32 and similar). Other chips (S2, S3, C3, C6) are not supported by this page yet.</li>
-        <li>A <strong>WS2812 / WS2812B</strong>-type LED strip or garland (a single data line), powered from a suitable supply. This version plays <strong>1D</strong> (line) effects.</li>
-        <li>A USB cable that carries <strong>data</strong> (some cables only charge) and <strong>Google Chrome or Microsoft Edge on a computer</strong> (not a phone, not Safari, not Firefox).</li>
-        <li>Windows / macOS may need a USB driver for the board's chip: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> or <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (the chip is printed near the USB port).</li>
+        <li>An ESP32 board with 4 MB of flash (ESP32 DevKit, WROOM-32). S2, S3, C3 and C6 boards will not work.</li>
+        <li>A WS2812 or WS2812B strip and a power supply for it.</li>
+        <li>A USB cable that carries data, not a charge-only one.</li>
+        <li>Chrome or Edge on a computer.</li>
+        <li>The driver for the board's USB chip if your system lacks it:
+            <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> or
+            <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a>.</li>
       </ul>
     </section>
-    <section class="warn"><strong>Install keeps or erases your settings — you choose.</strong> First install on a new board, or a board that had other firmware:
-      tick <strong>Erase the board first</strong>. Updating a board that already runs Pixelique: leave it unticked — the LED settings (pin, count), WiFi and playlists stay.</section>
+    <section class="warn">
+      A new board, or one with other firmware, needs <strong>Erase the board first</strong>.
+      When updating Pixelique, leave it unticked and the settings stay.
+    </section>
     <section>
-      <h2>Install</h2>
+      <h2>Steps</h2>
       <ol>
-        <li>Plug the board into the computer. Close other programs that use its port (Arduino IDE, serial monitors).</li>
-        <li>Set the Erase box as above, press <strong>Install</strong>, choose the board in the list (on a Mac it is named after its USB chip, e.g. "CP2102 USB to UART Bridge Controller"). Wait about a minute. Do not unplug.</li>
-        <li><strong>"Could not connect"?</strong> Hold the <strong>BOOT</strong> button on the board, press Install, <strong>keep holding until the percent shows</strong>, then release it. Boards without auto-reset always need this. If it still fails, also hold BOOT while plugging the cable in.</li>
-        <li><strong>Board not in the list?</strong> Press "Board not in the list" under the button — that list shows every serial port; there you may need BOOT as in step 3. Still nothing: try another cable, install the USB driver above.</li>
-        <li>When it says finished: on your phone, join the WiFi network <strong>pixelique_XXXX</strong> that the board opens, then open the Pixelique app and give the board your home WiFi.</li>
-        <li>In the app, set the <strong>data pin</strong> and the <strong>number of LEDs</strong>. Until you do this on a freshly erased board, the LEDs stay dark — that is normal.</li>
+        <li>Plug in the board and close programs that use its port (Arduino IDE, serial monitor).</li>
+        <li>Press <strong>Install</strong> and pick the board's port. On a Mac it is named after the USB chip, such as
+            "CP2102 USB to UART Bridge Controller". On Windows it looks like "Silicon Labs CP210x USB to UART Bridge (COM3)"
+            or "USB-SERIAL CH340 (COM4)". Installing takes about a minute.</li>
+        <li>Will not connect? Hold <strong>BOOT</strong>, press <strong>Install</strong> and keep holding until the
+            percentage appears. If that fails, also tap <strong>RST</strong> while holding BOOT.</li>
+        <li>The page asks for your WiFi. Pick the network, type the password, press <strong>Connect</strong>.</li>
+        <li>Then the data pin and the number of LEDs. Press <strong>Save</strong>, or <strong>Skip</strong> to set them in the app.</li>
+        <li>Open the Pixelique app on a phone on the same WiFi.</li>
       </ol>
+      <p>New router? <strong>Set up WiFi</strong> changes the network without installing again.</p>
+      <p class="muted">Without a computer: a board with no WiFi settings opens its own network, pixelique_XXXX.
+         Join it from your phone and enter your WiFi there.</p>
     </section>
   </div>
 
   <div lang="ru">
-    <p>Установите прошивку Pixelique на плату ESP32 прямо из браузера и управляйте адресной светодиодной гирляндой
-       или лентой из приложения Pixelique. Версия <strong>0.2.0</strong>. Дальше обновления приходят через приложение по WiFi.</p>
+    <p>Страница ставит прошивку Pixelique на плату ESP32 по USB. Лентой потом управляет приложение Pixelique,
+       через него же приходят обновления. Версия 0.2.1.</p>
     <section>
       <h2>Что нужно</h2>
       <ul>
-        <li>Плата на классическом чипе <strong>ESP32</strong> с 4 МБ флеш-памяти (ESP32 DevKit, WROOM-32 и похожие). Другие чипы (S2, S3, C3, C6) эта страница пока не поддерживает.</li>
-        <li>Лента или гирлянда типа <strong>WS2812 / WS2812B</strong> (одна линия данных) с подходящим блоком питания. Эта версия показывает <strong>одномерные</strong> (линейные) эффекты.</li>
-        <li>USB-кабель, который умеет <strong>передавать данные</strong> (бывают кабели только для зарядки), и <strong>Google Chrome или Microsoft Edge на компьютере</strong> (не телефон, не Safari, не Firefox).</li>
-        <li>В Windows / macOS может понадобиться драйвер USB-чипа платы: <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> или <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (название чипа напечатано рядом с USB-разъёмом).</li>
+        <li>Плата ESP32 с 4 МБ флеш-памяти (ESP32 DevKit, WROOM-32). Платы на S2, S3, C3 и C6 не подойдут.</li>
+        <li>Лента WS2812 или WS2812B и блок питания к ней.</li>
+        <li>USB-кабель с передачей данных, не только для зарядки.</li>
+        <li>Chrome или Edge на компьютере.</li>
+        <li>Драйвер USB-чипа платы, если его нет в системе:
+            <a href="https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers">CP210x</a> или
+            <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a>.</li>
       </ul>
     </section>
-    <section class="warn"><strong>Установка может сохранить или стереть настройки — выбираете вы.</strong> Первая установка на новую плату или на плату с другой прошивкой:
-      поставьте галочку <strong>«Сначала стереть плату»</strong>. Обновление платы, где уже стоит Pixelique: галочку не ставьте — настройки ленты (пин, количество), WiFi и плейлисты останутся.</section>
+    <section class="warn">
+      Новую плату и плату с другой прошивкой ставьте с галочкой <strong>Сначала стереть плату</strong>.
+      При обновлении Pixelique галочку не ставьте, настройки сохранятся.
+    </section>
     <section>
-      <h2>Установка</h2>
+      <h2>Порядок</h2>
       <ol>
-        <li>Подключите плату к компьютеру. Закройте программы, которые используют её порт (Arduino IDE, мониторы порта).</li>
-        <li>Выставьте галочку стирания как описано выше, нажмите <strong>«Установить»</strong> и выберите плату в списке (на Mac она называется по своему USB-чипу, например «CP2102 USB to UART Bridge Controller»). Подождите около минуты. Не отключайте плату.</li>
-        <li><strong>«Не удалось подключиться»?</strong> Зажмите кнопку <strong>BOOT</strong> на плате, нажмите «Установить», <strong>держите, пока не появятся проценты</strong>, потом отпустите. Платы без автосброса требуют этого всегда. Если не помогло — держите BOOT ещё и при подключении кабеля.</li>
-        <li><strong>Платы нет в списке?</strong> Нажмите «Платы нет в списке» под кнопкой — там показаны все последовательные порты; может понадобиться BOOT, как в шаге 3. Всё равно нет — попробуйте другой кабель, установите драйвер USB, указанный выше.</li>
-        <li>Когда появится «готово»: на телефоне подключитесь к WiFi-сети <strong>pixelique_XXXX</strong>, которую открывает плата, затем откройте приложение Pixelique и укажите плате ваш домашний WiFi.</li>
-        <li>В приложении задайте <strong>пин данных</strong> и <strong>количество светодиодов</strong>. Пока вы этого не сделали на только что стёртой плате, лента не светится — так и должно быть.</li>
+        <li>Подключите плату и закройте программы, которые занимают её порт (Arduino IDE, монитор порта).</li>
+        <li>Нажмите <strong>Установить</strong> и выберите порт платы. На Mac он называется по USB-чипу, например
+            «CP2102 USB to UART Bridge Controller». В Windows примерно так: «Silicon Labs CP210x USB to UART Bridge (COM3)»
+            или «USB-SERIAL CH340 (COM4)». Установка идёт около минуты.</li>
+        <li>Не подключается? Зажмите <strong>BOOT</strong>, нажмите <strong>Установить</strong> и держите BOOT, пока
+            не пойдут проценты. Не помогло? Держа BOOT, коротко нажмите <strong>RST</strong>.</li>
+        <li>Страница спросит WiFi. Выберите сеть, введите пароль, нажмите <strong>Подключить</strong>.</li>
+        <li>Потом пин данных и число светодиодов. Нажмите <strong>Сохранить</strong> или <strong>Пропустить</strong>,
+            чтобы задать их в приложении.</li>
+        <li>Откройте приложение Pixelique на телефоне в той же сети.</li>
       </ol>
+      <p>Новый роутер? Кнопка <strong>Настроить WiFi</strong> меняет сеть без переустановки.</p>
+      <p class="muted">Без компьютера: плата без настроек WiFi открывает свою сеть pixelique_XXXX.
+         Подключитесь к ней с телефона и введите там ваш WiFi.</p>
     </section>
   </div>
 
   <section id="installer">
-    <div id="unsupported" class="muted" hidden>Use Chrome or Edge on a computer. / Откройте в Chrome или Edge на компьютере.</div>
+    <div id="unsupported" class="muted" hidden>Open this page in Chrome or Edge on a computer. / Откройте страницу в Chrome или Edge на компьютере.</div>
     <div id="controls">
       <label><input type="checkbox" id="erase"> <span lang="en">Erase the board first</span><span lang="ru">Сначала стереть плату</span></label><br>
       <button class="btn" id="install"><span lang="en">Install</span><span lang="ru">Установить</span></button><br>
-      <button class="link" id="serial"><span lang="en">Board not in the list</span><span lang="ru">Платы нет в списке</span></button>
+      <button class="link" id="serial"><span lang="en">Port not in the list</span><span lang="ru">Порта нет в списке</span></button>
+      <button class="link" id="setupWifi"><span lang="en">Set up WiFi</span><span lang="ru">Настроить WiFi</span></button>
     </div>
     <div class="bar"><div id="bar"></div></div>
     <div id="status"></div>
+
+    <form class="form" id="wifi" hidden autocomplete="off">
+      <h2>WiFi</h2>
+      <p id="wifiNow" class="muted" hidden></p>
+      <label class="f" for="net"><span lang="en">Network</span><span lang="ru">Сеть</span></label>
+      <select id="net"></select>
+      <button type="button" class="link" id="rescan"><span lang="en">Search again</span><span lang="ru">Искать снова</span></button>
+      <div id="ssidRow" hidden>
+        <label class="f" for="ssid"><span lang="en">Network name</span><span lang="ru">Имя сети</span></label>
+        <input id="ssid" maxlength="32">
+      </div>
+      <label class="f" for="pass"><span lang="en">Password</span><span lang="ru">Пароль</span></label>
+      <input id="pass" type="password" maxlength="64" autocomplete="new-password">
+      <div class="row">
+        <button class="btn" id="connect" type="submit"><span lang="en">Connect</span><span lang="ru">Подключить</span></button>
+        <button type="button" class="link" id="wifiSkip"><span lang="en">Skip</span><span lang="ru">Пропустить</span></button>
+      </div>
+    </form>
+
+    <form class="form" id="strip" hidden autocomplete="off">
+      <h2><span lang="en">LED strip</span><span lang="ru">Лента</span></h2>
+      <label class="f" for="pin"><span lang="en">Data pin (GPIO)</span><span lang="ru">Пин данных (GPIO)</span></label>
+      <select id="pin"></select>
+      <label class="f" for="count"><span lang="en">Number of LEDs</span><span lang="ru">Число светодиодов</span></label>
+      <input id="count" type="number" min="1" step="1" inputmode="numeric">
+      <div class="row">
+        <button class="btn" id="save" type="submit"><span lang="en">Save</span><span lang="ru">Сохранить</span></button>
+        <button type="button" class="link" id="stripSkip"><span lang="en">Skip, set it later in the app</span><span lang="ru">Пропустить, задам в приложении</span></button>
+      </div>
+    </form>
+
+    <div class="form" id="done" hidden>
+      <h2><span lang="en">Ready</span><span lang="ru">Готово</span></h2>
+      <p><span lang="en">Open the Pixelique app on a phone connected to the same WiFi.</span><span lang="ru">Откройте приложение Pixelique на телефоне в той же сети WiFi.</span></p>
+      <p id="addressRow" hidden><span lang="en">Board address:</span><span lang="ru">Адрес платы:</span> <span id="address"></span></p>
+    </div>
+
     <details><summary class="muted">Log / Журнал</summary><pre id="log"></pre></details>
   </section>
-  <p class="muted center">Firmware 0.2.0 · ESP32 · <a href="https://github.com/PixeliqueTech/pixelique-firmware/releases">all releases</a></p>
+  <p class="muted center">Firmware 0.2.1 · ESP32 · <a href="https://github.com/PixeliqueTech/pixelique-firmware/releases">all releases</a></p>
 </main>
 <script>
   (function () {
@@ -111,6 +179,7 @@
     function set(l) {
       document.documentElement.setAttribute("data-lang", l); document.documentElement.lang = l;
       document.querySelectorAll(".lang button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.l === l); });
+      document.dispatchEvent(new Event("langchange"));
     }
     document.querySelectorAll(".lang button").forEach(function (b) { b.onclick = function () { set(b.dataset.l); }; });
     set(lang);
@@ -122,28 +191,58 @@
 // the ROM loader and only BOOT helps. Over WebUSB the bridge's own "set modem lines" request moves both at once:
 // 5 / 5 syncs on the bench (CP2102, macOS), 0 / 5 over Web Serial. So: WebUSB first on macOS, Web Serial elsewhere
 // and as the "not in the list" fallback (default esptool-js reset; BOOT if it fails).
+// W3: after the install (or alone: "Set up WiFi") the same port talks Improv Serial to the new firmware: WiFi from a
+// scan, then the strip's pin and LED count (Pixelique's vendor RPCs 0xF0 / 0xF1, API.md "Improv Serial (USB)").
 import { ESPLoader, Transport } from "./js/esptool-js-0.7.1.js";
 import { usbSerialDrivers } from "./js/usb-serial/index.js";
 
 const T = {
-  en: { pick: "Choose the board in the list…", connect: "Connecting…", chip: "Found: ", notEsp32: "This page installs on a classic ESP32 only. Found: ",
-        download: "Downloading the firmware…", erase: "Erasing the board…", write: "Installing: ", done: "Done. The board restarts — join its WiFi pixelique_XXXX and open the app.",
-        noConnect: "Could not connect. Hold BOOT, press Install again and keep holding until the percent shows.",
-        busy: "The port is busy — close other programs that use it (Arduino IDE, serial monitor) and try again.",
-        cancelled: "", fail: "Install failed: ", leave: "Installing — do not close the page." },
-  ru: { pick: "Выберите плату в списке…", connect: "Подключение…", chip: "Найдено: ", notEsp32: "Эта страница ставит прошивку только на классический ESP32. Найдено: ",
-        download: "Загрузка прошивки…", erase: "Стирание платы…", write: "Установка: ", done: "Готово. Плата перезагружается — подключитесь к её WiFi pixelique_XXXX и откройте приложение.",
-        noConnect: "Не удалось подключиться. Зажмите BOOT, снова нажмите «Установить» и держите, пока не появятся проценты.",
-        busy: "Порт занят — закройте программы, которые его используют (Arduino IDE, монитор порта), и попробуйте снова.",
-        cancelled: "", fail: "Ошибка установки: ", leave: "Идёт установка — не закрывайте страницу." },
+  en: { pick: "Pick the board's port in the list…", connect: "Connecting…", chip: "Found: ", notEsp32: "This page installs on a classic ESP32 only. Found: ",
+        download: "Downloading the firmware…", write: "Installing: ",
+        noConnect: "Could not connect. Hold BOOT, press Install and keep holding until the percentage appears. If that fails, also tap RST while holding BOOT.",
+        busy: "Another program is using the port. Close Arduino IDE or the serial monitor and try again.",
+        fail: "Install failed: ", leave: "Installing. Closing the page now would break the board's firmware.",
+        installed: "Installed. Waiting for the board to start…", waitBoard: "Waiting for the board…",
+        noImprov: "The board does not answer. It may run an older firmware: install this version first.",
+        scanning: "Looking for WiFi networks…", other: "Other network…", pickNet: "Pick your network.", noNets: "No networks found. Type the name below.",
+        joining: "Connecting the board to ", noJoin: "The board could not join %s. Check the password and try again.",
+        wifiBusy: "The board is busy. Try again in a few seconds.", joined: "Connected. The board restarts on your WiFi…",
+        onWifi: "The board is on WiFi: ", offWifi: "The board has no WiFi yet.",
+        stripAsk: "Set the strip, or skip this and do it in the app.", saving: "Saving…",
+        saved: "Saved. The board restarts with %n LEDs on GPIO %p…", countAsk: "Type the number of LEDs, 1 to %m.",
+        restarting: "Waiting for the board to restart…", ready: "Done.", lost: "The board stopped answering. Check the cable and press Set up WiFi.",
+        err_pin_forbidden: "This pin cannot drive a strip on this board. Pick another one.",
+        err_count_over_cap: "Too many LEDs. This board handles up to %m.", err_count_zero: "Type the number of LEDs.",
+        err_busy: "The board is busy. Try again in a few seconds.", err_not_strip: "This board's LED layout is fixed and cannot be changed here.",
+        err_other: "The board refused the settings: " },
+  ru: { pick: "Выберите порт платы в списке…", connect: "Подключаюсь…", chip: "Найдено: ", notEsp32: "Эта страница ставит прошивку только на классический ESP32. Найдено: ",
+        download: "Скачиваю прошивку…", write: "Установка: ",
+        noConnect: "Не удалось подключиться. Зажмите BOOT, нажмите «Установить» и держите BOOT, пока не пойдут проценты. Не помогло? Держа BOOT, коротко нажмите RST.",
+        busy: "Порт занят другой программой. Закройте Arduino IDE или монитор порта и попробуйте снова.",
+        fail: "Установка не удалась: ", leave: "Идёт установка. Если закрыть страницу сейчас, прошивка на плате будет испорчена.",
+        installed: "Установлено. Жду, пока плата запустится…", waitBoard: "Жду ответа платы…",
+        noImprov: "Плата не отвечает. Возможно, на ней старая прошивка: сначала установите эту версию.",
+        scanning: "Ищу сети WiFi…", other: "Другая сеть…", pickNet: "Выберите свою сеть.", noNets: "Сетей не найдено. Введите имя сети ниже.",
+        joining: "Подключаю плату к сети ", noJoin: "Плата не подключилась к сети %s. Проверьте пароль и попробуйте ещё раз.",
+        wifiBusy: "Плата занята. Попробуйте через несколько секунд.", joined: "Подключено. Плата перезапускается в вашей сети…",
+        onWifi: "Плата уже в сети WiFi: ", offWifi: "У платы пока нет WiFi.",
+        stripAsk: "Укажите ленту или пропустите этот шаг и сделайте это в приложении.", saving: "Сохраняю…",
+        saved: "Сохранено. Плата перезапускается: %n светодиодов на GPIO %p…", countAsk: "Введите число светодиодов, от 1 до %m.",
+        restarting: "Жду, пока плата перезапустится…", ready: "Готово.", lost: "Плата перестала отвечать. Проверьте кабель и нажмите «Настроить WiFi».",
+        err_pin_forbidden: "Этот пин не может управлять лентой на этой плате. Выберите другой.",
+        err_count_over_cap: "Слишком много светодиодов. Эта плата управляет не больше чем %m.", err_count_zero: "Введите число светодиодов.",
+        err_busy: "Плата занята. Попробуйте через несколько секунд.", err_not_strip: "У этой платы постоянная схема светодиодов, здесь её не изменить.",
+        err_other: "Плата не приняла настройки: " },
 };
-const tr = (k) => T[document.documentElement.getAttribute("data-lang") === "ru" ? "ru" : "en"][k];
+const lang = () => document.documentElement.getAttribute("data-lang") === "ru" ? "ru" : "en";
+const tr = (k) => T[lang()][k];
 const $ = (id) => document.getElementById(id);
 const logEl = $("log");
-const log = (s) => { logEl.textContent += s; logEl.scrollTop = 1e9; };
+const log = (s) => { logEl.textContent = (logEl.textContent + s).slice(-30000); logEl.scrollTop = 1e9; };
 const term = { clean() {}, write: (s) => log(s), writeLine: (s) => log(s + "\n") };
 const status = (s, cls = "") => { $("status").textContent = s; $("status").className = cls; };
 const bar = (pct) => { $("bar").style.width = pct + "%"; };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const isMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || "");
 const hasSerial = "serial" in navigator, hasUsb = "usb" in navigator;
@@ -171,32 +270,301 @@ async function fetchParts() {
   const mUrl = new URL("manifest.json", location.href);
   const m = await (await fetch(mUrl, { cache: "no-cache" })).json();
   const build = m.builds.find((b) => b.chipFamily === "ESP32");
-  return Promise.all(build.parts.map(async (p) => {
+  const files = await Promise.all(build.parts.map(async (p) => {
     const r = await fetch(new URL(p.path, mUrl), { cache: "no-cache" });
     if (!r.ok) throw new Error(`${p.path}: HTTP ${r.status}`);
     return { data: new Uint8Array(await r.arrayBuffer()), address: p.offset };
   }));
+  return { files, blank: build.erase || [] };
 }
 
 // As ESP Web Tools does: RTS up (EN low), then esptool-js' hard reset releases it — the board starts its new app.
 async function hardReset(transport, loader) {
   await transport.setRTS(true);
-  await new Promise((r) => setTimeout(r, 100));
+  await sleep(100);
   await loader.after("hard_reset");
 }
 
-let busy = false;
+// ─── Improv Serial v1 client (improv-wifi.com/serial) ────────────────────────
+// Packet: "IMPROV" 0x01 <type> <len> <data…> <checksum = sum of everything before, & 0xFF>, then "\n".
+// RPC data: <command> <len> <payload>; strings are <len><utf-8 bytes>. The firmware's logs share the port and are
+// copied to the log panel.
+const HDR = [73, 77, 80, 82, 79, 86];   // "IMPROV"
+const STATE = { READY: 2, PROVISIONING: 3, PROVISIONED: 4 };
+const ERR = { NONE: 0, INVALID: 1, UNKNOWN_RPC: 2, UNABLE_TO_CONNECT: 3 };
+const CMD = { WIFI: 1, STATE: 2, INFO: 3, SCAN: 4, READ_STRIP: 0xf0, WRITE_STRIP: 0xf1 };
+const utf8 = new TextEncoder(), text = new TextDecoder();
+const strBytes = (...s) => s.flatMap((x) => { const b = [...utf8.encode(x)]; return [b.length, ...b]; });
+
+class Improv {
+  constructor(port) { this.port = port; this.buf = []; this.waiters = []; }
+  async open() {
+    await this.port.open({ baudRate: 115200 });
+    // Both lines released: on an ESP32 devkit DTR / RTS drive IO0 / EN; anything else may hold it in reset.
+    try { await this.port.setSignals({ dataTerminalReady: false, requestToSend: false }); } catch (_) {}
+    this.writer = this.port.writable.getWriter();
+    this.reader = this.port.readable.getReader();
+    this.reading = this._read();
+  }
+  async close() {
+    try { await this.reader.cancel(); } catch (_) {}
+    try { await this.reading; } catch (_) {}
+    try { this.reader.releaseLock(); } catch (_) {}
+    try { this.writer.releaseLock(); } catch (_) {}
+    try { await this.port.close(); } catch (_) {}
+  }
+  async _read() {
+    try {
+      for (;;) {
+        const { value, done } = await this.reader.read();
+        if (done) break;
+        if (value && value.length) this._bytes(value);
+      }
+    } catch (e) { log(`\n[port] ${e.message}\n`); this.lost = true; }
+  }
+  _bytes(chunk) {
+    for (const b of chunk) this.buf.push(b);
+    for (;;) {
+      const buf = this.buf;
+      let at = -1;
+      for (let i = 0; i + 6 <= buf.length && at < 0; i++) if (HDR.every((h, k) => buf[i + k] === h)) at = i;
+      if (at < 0) {   // keep a tail that may be the start of a header
+        let keep = 0;
+        for (let k = Math.min(5, buf.length); k > 0 && !keep; k--) if (HDR.slice(0, k).every((h, j) => buf[buf.length - k + j] === h)) keep = k;
+        this._text(buf.splice(0, buf.length - keep));
+        return;
+      }
+      if (at > 0) this._text(buf.splice(0, at));
+      if (buf.length < 9) return;
+      const len = buf[8];
+      if (buf.length < 10 + len) return;
+      let sum = 0;
+      for (let i = 0; i < 9 + len; i++) sum += buf[i];
+      if ((sum & 0xff) !== buf[9 + len]) { this._text(buf.splice(0, 1)); continue; }   // "IMPROV" inside a log line
+      const pkt = buf.splice(0, 10 + len);
+      this._packet(pkt[7], pkt.slice(9, 9 + len));
+    }
+  }
+  _text(bytes) { if (bytes.length) log(String.fromCharCode(...bytes.filter((b) => b === 10 || b >= 32))); }
+  _packet(type, data) {
+    const p = { type, data };
+    if (type === 1) p.state = data[0];
+    if (type === 2) p.error = data[0];
+    if (type === 4) {
+      p.cmd = data[0]; p.strings = [];
+      const end = Math.min(data.length, 2 + data[1]);
+      for (let i = 2; i < end;) { const n = data[i]; p.strings.push(text.decode(new Uint8Array(data.slice(i + 1, i + 1 + n)))); i += 1 + n; }
+    }
+    log(`\n[improv] ${JSON.stringify({ type, state: p.state, error: p.error, cmd: p.cmd, strings: p.strings })}\n`);
+    for (const w of [...this.waiters]) if (w.pred(p)) w.done(p);
+  }
+  // Resolves with the first packet `pred` accepts, or null after `ms`.
+  waitFor(pred, ms) {
+    return new Promise((resolve) => {
+      const w = { pred, done: (p) => { clearTimeout(w.t); this.waiters = this.waiters.filter((x) => x !== w); resolve(p); } };
+      w.t = setTimeout(() => w.done(null), ms);
+      this.waiters.push(w);
+    });
+  }
+  async send(cmd, payload = []) {
+    const d = [cmd, payload.length, ...payload];
+    const pkt = [...HDR, 1, 3, d.length, ...d];
+    pkt.push(pkt.reduce((a, b) => a + b, 0) & 0xff, 10);
+    await this.writer.write(new Uint8Array(pkt));
+  }
+  // { state, url, host } or null when nothing answers within `ms`.
+  async state(ms = 1000) {
+    const st = this.waitFor((p) => p.type === 1, ms);
+    const res = this.waitFor((p) => p.type === 4 && p.cmd === CMD.STATE, ms + 500);
+    await this.send(CMD.STATE);
+    const s = await st;
+    if (!s) return null;
+    if (s.state !== STATE.PROVISIONED) return { state: s.state };
+    const r = await res;
+    return { state: s.state, url: r?.strings[0], host: r?.strings[1] };
+  }
+  // Polls until the firmware answers (it may be booting, or joining its WiFi for up to 15 s first).
+  async waitReady(ms) {
+    for (const end = Date.now() + ms; Date.now() < end && !this.lost;) {
+      const s = await this.state(1000);
+      if (s) return s;
+    }
+    return null;
+  }
+  async scan() {
+    const list = [];
+    const end = this.waitFor((p) => {
+      if (p.type === 2 && p.error !== ERR.NONE) return true;
+      if (p.type !== 4 || p.cmd !== CMD.SCAN) return false;
+      if (!p.strings.length) return true;
+      list.push({ ssid: p.strings[0], rssi: +p.strings[1], secure: p.strings[2] === "YES" });
+      return false;
+    }, 20000);
+    await this.send(CMD.SCAN);
+    await end;
+    return list.sort((a, b) => b.rssi - a.rssi);
+  }
+  async wifi(ssid, pass) {
+    const r = this.waitFor((p) => (p.type === 4 && p.cmd === CMD.WIFI) || (p.type === 2 && p.error !== ERR.NONE), 30000);
+    await this.send(CMD.WIFI, strBytes(ssid, pass));
+    return r;
+  }
+  async rpcStrings(cmd, payload, ms) {
+    const r = this.waitFor((p) => (p.type === 4 && p.cmd === cmd) || (p.type === 2 && p.error !== ERR.NONE), ms);
+    await this.send(cmd, payload);
+    return r;
+  }
+}
+
+// ─── Flow ────────────────────────────────────────────────────────────────────
+
+let busy = false;      // flashing: leaving the page would break the board
+let working = false;   // any flow runs: the buttons stay off
 const guard = (e) => { if (busy) { e.preventDefault(); e.returnValue = tr("leave"); } };
 window.addEventListener("beforeunload", guard);
+const lock = (on) => { working = on; for (const id of ["install", "serial", "setupWifi"]) $(id).disabled = on; };
+const show = (id) => { for (const f of ["wifi", "strip", "done"]) $(f).hidden = f !== id; };
+const fmt = (s, v) => s.replace(/%(\w)/g, (_, k) => v[k] ?? "");
+
+// The user's answer on a form: resolves with what `onSubmit` returns, or "skip".
+function formStep(form, skipBtn, onSubmit) {
+  return new Promise((resolve) => {
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = form.querySelector("button[type=submit]");
+      btn.disabled = true; skipBtn.disabled = true;
+      try { const r = await onSubmit(); if (r !== undefined) resolve(r); }
+      catch (err) { log(`\n${err.stack || err}\n`); status(tr("lost"), "bad"); }
+      finally { btn.disabled = false; skipBtn.disabled = false; }
+    };
+    skipBtn.onclick = () => resolve("skip");
+  });
+}
+
+function fillNetworks(list) {
+  const sel = $("net");
+  sel.innerHTML = "";
+  for (const n of list) {
+    const o = document.createElement("option");
+    o.value = n.ssid; o.textContent = `${n.ssid}${n.secure ? " 🔒" : ""}`;
+    sel.appendChild(o);
+  }
+  const other = document.createElement("option");
+  other.value = ""; other.textContent = tr("other");
+  sel.appendChild(other);
+  $("ssidRow").hidden = list.length > 0;
+}
+$("net").onchange = () => { $("ssidRow").hidden = $("net").value !== ""; };
+
+async function wifiStep(imp, st) {
+  show("wifi");
+  $("wifiNow").hidden = false;
+  $("wifiNow").textContent = st.state === STATE.PROVISIONED ? tr("onWifi") + (st.url || "") : tr("offWifi");
+  const doScan = async () => {
+    status(tr("scanning"));
+    const list = await imp.scan();
+    fillNetworks(list);
+    status(list.length ? tr("pickNet") : tr("noNets"));
+  };
+  $("rescan").onclick = () => doScan();
+  await doScan();
+  return formStep($("wifi"), $("wifiSkip"), async () => {
+    const ssid = $("net").value || $("ssid").value.trim();
+    if (!ssid) { $("ssid").focus(); return; }
+    status(tr("joining") + ssid + "…");
+    const r = await imp.wifi(ssid, $("pass").value);
+    if (r && r.type === 4) { $("pass").value = ""; return { url: r.strings[0], host: r.strings[1] }; }
+    if (r && r.error === ERR.UNABLE_TO_CONNECT) status(fmt(tr("noJoin"), { s: ssid }), "bad");
+    else if (!r && imp.lost) status(tr("lost"), "bad");
+    else status(tr("wifiBusy"), "bad");
+  });
+}
+
+async function stripStep(imp) {
+  const r = await imp.rpcStrings(CMD.READ_STRIP, [], 3000);
+  if (!r || r.type !== 4) return null;          // an older firmware: no vendor RPCs
+  const [state, pin, count, maxLeds, pins] = r.strings;
+  if (state === "fixed") return null;
+  const max = +maxLeds;
+  const sel = $("pin");
+  sel.innerHTML = "";
+  if (!pin) { const o = document.createElement("option"); o.value = ""; o.textContent = "–"; sel.appendChild(o); }
+  for (const g of pins.split(",").filter(Boolean)) {
+    const o = document.createElement("option"); o.value = g; o.textContent = `GPIO ${g}`; sel.appendChild(o);
+  }
+  sel.value = pin || "";
+  $("count").value = count || ""; $("count").max = max;
+  show("strip");
+  status(tr("stripAsk"));
+  return formStep($("strip"), $("stripSkip"), async () => {
+    const p = sel.value, n = parseInt($("count").value, 10);
+    if (!p) { sel.focus(); return; }
+    if (!(n >= 1 && n <= max)) { status(fmt(tr("countAsk"), { m: max }), "bad"); $("count").focus(); return; }
+    if (state === "strip" && p === pin && String(n) === count) return "skip";   // nothing changes
+    status(tr("saving"));
+    const w = await imp.rpcStrings(CMD.WRITE_STRIP, strBytes(p, String(n)), 10000);
+    if (w && w.type === 4 && w.strings[0] === "ok") { status(fmt(tr("saved"), { n: w.strings[1], p })); return "saved"; }
+    if (!w) { status(imp.lost ? tr("lost") : tr("err_busy"), "bad"); return; }
+    const code = w.type === 4 ? w.strings[1] : "error " + w.error;
+    const msg = T[lang()]["err_" + code];
+    status(msg ? fmt(msg, { m: max }) : tr("err_other") + code + (w.strings?.[2] ? ` (${w.strings[2]})` : ""), "bad");
+  });
+}
+
+function finish(addr) {
+  show("done");
+  $("addressRow").hidden = !addr?.url;
+  if (addr?.url) {
+    $("address").innerHTML = "";
+    const a = document.createElement("a"); a.href = addr.url; a.textContent = addr.url; a.target = "_blank";
+    $("address").append(a, addr.host ? ` · ${addr.host}` : "");
+  }
+  status(tr("ready"), "ok");
+}
+
+// After an install (the board was just reset) or alone ("Set up WiFi").
+async function setup(port, afterInstall) {
+  const imp = new Improv(port);
+  try { await imp.open(); }
+  catch (e) { log(`\n${e.message}\n`); status(tr("busy"), "bad"); return; }
+  try {
+    status(afterInstall ? tr("installed") : tr("waitBoard"));
+    let st = await imp.waitReady(40000);
+    if (!st) { status(imp.lost ? tr("lost") : tr("noImprov"), "bad"); return; }
+    let addr = st.state === STATE.PROVISIONED ? st : null;
+
+    const w = await wifiStep(imp, st);
+    if (w !== "skip") {
+      status(tr("joined"));
+      await sleep(2500);                          // the board restarts 1.5 s after its answer
+      st = await imp.waitReady(40000);
+      addr = st?.url ? st : w;
+    }
+    const s = await stripStep(imp);
+    if (s === "saved") {
+      await sleep(1500);                          // restart 0.6 s after the answer
+      status(tr("restarting"));
+      st = await imp.waitReady(40000);
+      if (st?.url) addr = st;
+    }
+    finish(addr);
+  } catch (e) {
+    log(`\n${e.stack || e}\n`);
+    status(tr("lost"), "bad");
+  } finally {
+    await imp.close();
+  }
+}
 
 async function install(pick) {
-  if (busy) return;
+  if (working) return;
   let port;
-  status(tr("pick")); bar(0);
+  status(tr("pick")); bar(0); show(null);
   try { port = await pick(); } catch (e) { status(""); log(`picker: ${e.message}\n`); return; }
-  busy = true; $("install").disabled = true; $("serial").disabled = true;
+  busy = true; lock(true);
   const transport = new Transport(port, false);
   const loader = new ESPLoader({ transport, baudrate: 115200, terminal: term, debugLogging: false });
+  let installed = false;
   try {
     status(tr("connect"));
     try { await loader.main(); }
@@ -209,9 +577,11 @@ async function install(pick) {
     const chip = loader.chip.CHIP_NAME;
     if (chip !== "ESP32") { status(tr("notEsp32") + chip, "bad"); return; }
     status(tr("chip") + chip + " · " + tr("download"));
-    const files = await fetchParts();
+    const { files, blank } = await fetchParts();
+    // Erase = 0xFF written over the data partitions (NVS, LittleFS, core dump, hwcfg; the parts cover the rest), not
+    // a chip erase: that keeps the port silent for ~13 s and the WebUSB link to the CP2102 dropped in it (W3, macOS).
+    if ($("erase").checked) for (const [address, size] of blank) files.push({ data: new Uint8Array(size).fill(0xff), address });
     const total = files.reduce((n, f) => n + f.data.length, 0);
-    if ($("erase").checked) { status(tr("erase")); await loader.eraseFlash(); }
     let doneBytes = 0;
     status(tr("write") + "0%");
     await loader.writeFlash({
@@ -224,19 +594,32 @@ async function install(pick) {
       },
     });
     bar(100);
-    status(tr("done"), "ok");
+    installed = true;
   } catch (e) {
     log(`\n${e.stack || e}\n`);
     status(tr("fail") + (e.message || e), "bad");
   } finally {
     try { await hardReset(transport, loader); } catch (_) {}
     try { await transport.disconnect(); } catch (_) {}
-    busy = false; $("install").disabled = false; $("serial").disabled = false;
+    busy = false;
+    if (!installed) lock(false);
   }
+  if (!installed) return;
+  try { await setup(port, true); } finally { lock(false); }
+}
+
+async function setupOnly() {
+  if (working) return;
+  let port;
+  status(tr("pick")); bar(0); show(null);
+  try { port = await (useUsbFirst ? pickUsb : pickSerial)(); } catch (e) { status(""); log(`picker: ${e.message}\n`); return; }
+  lock(true);
+  try { await setup(port, false); } finally { lock(false); }
 }
 
 $("install").onclick = () => install(useUsbFirst ? pickUsb : pickSerial);
 $("serial").onclick = () => install(pickSerial);
+$("setupWifi").onclick = () => setupOnly();
 </script>
 </body>
 </html>
